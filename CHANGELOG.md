@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
+- No more deprecation warnings on Home Assistant 2026.11 and newer about `current_temperature`, `target_temperature` and `_attr_temperature_unit`, which stop working in 2027.11. The minimum version is still 2026.4. (#101)
 - No `KeyError` in the log when a device goes unavailable or unknown with no command waiting for it, for example while Home Assistant starts. Before, it was logged once per device at every startup.
 
 ## 1.0.0
