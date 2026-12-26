@@ -14,6 +14,8 @@ from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
+from custom_components.dualmode_generic.climate import DualModeGenericThermostat
+
 from .common import (
     CONSENT,
     COOLER,
@@ -593,3 +595,20 @@ async def test_device_unreported_with_nothing_requested(
     await hass.async_block_till_done()
     await async_set_temperature(hass, 19)
     assert is_on(hass, HEATER)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "temperature_unit",
+        "current_temperature",
+        "target_temperature",
+        "target_temperature_low",
+        "target_temperature_high",
+    ],
+)
+def test_native_temperature_names(name: str) -> None:
+    """Both the native_* names (HA 2026.11+) and the old ones (before it) are provided (#101)."""
+    provided = vars(DualModeGenericThermostat)
+    assert provided[f"native_{name}"] is provided[name]
+    assert f"_attr_{name}" not in provided
