@@ -186,7 +186,7 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         self._config = config
         self._attr_name = config.name
         self._attr_unique_id = config.unique_id
-        self._attr_temperature_unit = unit
+        self._temperature_unit = unit
 
         self._devices: dict[Role, str] = dict(config.devices)
         self._entity_roles: dict[str, tuple[Role, ...]] = {}
@@ -434,10 +434,22 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
             return HVACAction.FAN
         return HVACAction.IDLE
 
+    # Home Assistant 2026.11 renamed the temperature properties to native_*, and
+    # drops the old names in 2027.11. Older releases only read the old names, so
+    # both are provided while the minimum version is below 2026.11.
     @property
-    def current_temperature(self) -> float | None:
+    def native_temperature_unit(self) -> str:
+        """Return the unit temperatures are in."""
+        return self._temperature_unit
+
+    temperature_unit = native_temperature_unit
+
+    @property
+    def native_current_temperature(self) -> float | None:
         """Return the sensor temperature."""
         return self._cur_temp
+
+    current_temperature = native_current_temperature
 
     @property
     def current_humidity(self) -> float | None:
@@ -445,7 +457,7 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         return self._cur_humidity
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the single target, when the mode uses one."""
         mode = self._hvac_mode
         if mode is HVACMode.HEAT_COOL:
@@ -454,15 +466,21 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
             return None
         return self._effective_target(mode)
 
+    target_temperature = native_target_temperature
+
     @property
-    def target_temperature_low(self) -> float | None:
+    def native_target_temperature_low(self) -> float | None:
         """Return the low end of the range in heat_cool."""
         return self._effective_range()[0] if self._hvac_mode is HVACMode.HEAT_COOL else None
 
+    target_temperature_low = native_target_temperature_low
+
     @property
-    def target_temperature_high(self) -> float | None:
+    def native_target_temperature_high(self) -> float | None:
         """Return the high end of the range in heat_cool."""
         return self._effective_range()[1] if self._hvac_mode is HVACMode.HEAT_COOL else None
+
+    target_temperature_high = native_target_temperature_high
 
     @property
     def preset_mode(self) -> str | None:
