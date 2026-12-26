@@ -1,4 +1,7 @@
 # Test and lint dependencies (latest supported Home Assistant).
 # CI also runs the suite against the oldest supported version; see .github/workflows/tests.yml.
 pytest-homeassistant-custom-component==0.13.375
+# habluetooth 10 removed a function the plugin above patches, which fails every test.
+# Drop this once a plugin release supports it.
+habluetooth<10
 ruff==0.17.1
